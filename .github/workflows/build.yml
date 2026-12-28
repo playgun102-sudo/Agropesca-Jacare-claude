@@ -1,0 +1,42 @@
+
+name: Build do Agropesca Jacaré
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.0'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - run: python verificar_projeto.py
+
+      - run: gradle --no-daemon clean build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agropesca-jacare-jar
+          path: |
+            build/libs/agropesca-jacare-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
